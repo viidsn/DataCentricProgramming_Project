@@ -125,6 +125,3 @@ def main() -> None:
 
     # Open the windows after all four figures have been created.
     plt.show()
-
-
-main()

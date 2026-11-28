@@ -1,4 +1,4 @@
-"""Import recorded bus trips into the XAMPP database."""
+"""Run the terminal menu for the bus tracker."""
 
 import csv
 from datetime import date, datetime, timedelta
@@ -6,10 +6,13 @@ from pathlib import Path
 
 import pymysql
 
+import analysis
+import charts
 from database import connect_to_database, load_trip_table
 
 
-CSV_PATH = Path(__file__).resolve().parent / "data" / "bus_trips.csv"
+PROJECT_DIR = Path(__file__).resolve().parent
+CSV_PATH = PROJECT_DIR / "data" / "bus_trips.csv"
 COLUMNS = [
     "date",
     "direction",
@@ -24,6 +27,17 @@ COLUMNS = [
 BOARDING_STOPS = {
     "Athboy to Dublin": "Victorine Abbey",
     "Dublin to Athboy": "Dalymount",
+}
+FILTER_COLUMNS = {
+    1: "date",
+    2: "direction",
+    3: "stop",
+    4: "scheduled",
+    5: "boarded",
+    6: "period",
+    7: "destination",
+    8: "wait_min",
+    9: "weather",
 }
 
 
@@ -158,16 +172,65 @@ def import_trips(connection: pymysql.connections.Connection, trips: list[tuple])
     return
 
 
+def filter_trips() -> None:
+    """Show trip records that match the selected filter."""
+    print("\n=== Filter trips by... ===")
+    print("1. Date")
+    print("2. Direction")
+    print("3. Boarding stop")
+    print("4. Scheduled arrival")
+    print("5. Actual arrival")
+    print("6. Time of day")
+    print("7. Destination arrival")
+    print("8. Wait time (minutes)")
+    print("9. Weather")
+    print("0. Back to main menu")
+
+    try:
+        filter_choice = int(input("\nChoose a filter: ").strip())
+        if filter_choice == 0:
+            return
+        if filter_choice not in FILTER_COLUMNS:
+            print("Choose a valid option.")
+            return
+
+        if filter_choice == 1:
+            selected_value = date.fromisoformat(input("Enter date (YYYY-MM-DD): ").strip())
+        elif filter_choice == 8:
+            selected_value = int(input("Enter wait time in minutes: ").strip())
+        else:
+            selected_value = input("Enter a filter value: ").strip().lower()
+    except ValueError:
+        print("Invalid input. Enter a valid option, date, or number.")
+        return
+
+    try:
+        with connect_to_database() as connection:
+            table = load_trip_table(connection)
+    except pymysql.MySQLError as error:
+        print(f"Could not load trips: {error}")
+        return
+
+    column = FILTER_COLUMNS[filter_choice]
+    values = table[column]
+    if column in ("direction", "stop"):
+        values = values.str.lower()
+    matches = values == selected_value
+    matching_trips = table[matches]
+    if matching_trips.empty:
+        print(f"No trips found for {selected_value}.")
+    else:
+        print(matching_trips.to_string(index=False))
+
 def main() -> None:
     """Run the bus tracker menu."""
     while True:
         print("\n=== Bus Punctuality Tracker ===")
         print("1. Import trips from CSV")
         print("2. Show all trips")
-        print("3. Filter trips by date")
-        print("4. Filter trips by weather")
-        print("5. Show summary")
-        print("6. Show charts")
+        print("3. Filter trips by...")
+        print("4. Show summary")
+        print("5. Show charts")
         print("0. Exit")
 
         choice = input("\nChoose an option: ").strip()
@@ -195,23 +258,15 @@ def main() -> None:
             except pymysql.MySQLError as error:
                 print(f"Could not load trips: {error}")
         elif choice == "3":
-            try:
-                selected_date = date.fromisoformat(input("Enter date (YYYY-MM-DD): ").strip())
-                with connect_to_database() as connection:
-                    table = load_trip_table(connection)
-                # Creating pandas Series to compare the DataFrame with the filter
-                matches = table["date"] == selected_date
-                matching_trips = table[matches]
-                if matching_trips.empty:
-                    print(f"No trips found for {selected_date}.")
-                else:
-                    print(matching_trips.to_string(index=False))
-            except ValueError:
-                print("Enter a valid date in YYYY-MM-DD format.")
-            except pymysql.MySQLError as error:
-                print(f"Could not load trips: {error}")
+            filter_trips()
+        elif choice == "4":
+            analysis.main()
+        elif choice == "5":
+            charts.main()
         elif choice == "0":
             break
+        else:
+            print("Choose an option from 0 to 5.")
 
 
 main()

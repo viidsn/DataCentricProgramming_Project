@@ -20,6 +20,10 @@ def main() -> None:
         print(f"Could not load trips: {error}")
         return
 
+    if trips.empty:
+        print("Import trips first.")
+        return
+
     # Question 1. Average all recorded waiting times.
     print("1. How many minutes do I wait for the bus on average?")
     mean = trips["wait_time"].mean()
@@ -53,5 +57,3 @@ def main() -> None:
         else:
             trip_word = "trips"
         print(f"  {period}: {average:.2f} minutes ({count} {trip_word})")
-
-main()

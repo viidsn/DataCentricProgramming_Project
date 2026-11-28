@@ -2,7 +2,7 @@
 
 Data Centric Programming Assignment 2026 — [Assignment Brief](PROJECT_BRIEF.md)
 
-**Status:** Data collection is ongoing. CSV import, SQL queries, the pandas report, and four charts are ready. The interactive menu is planned.
+**Status:** Data collection is ongoing. The terminal menu supports CSV import, browsing and filtering trips, the pandas report, and four charts. SQL queries can also be run in phpMyAdmin.
 
 # Questions
 
@@ -52,7 +52,14 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
 
-Import [data/schema.sql](data/schema.sql) in phpMyAdmin to create the `bus_tracker` database and its `bus_trips` table. Run `.venv/bin/python main.py` to open the menu. Choose **1** to import observations from `data/bus_trips.csv`, **2** to show all stored trips, or **3** to filter trips by date (`YYYY-MM-DD`).
+Import [data/schema.sql](data/schema.sql) in phpMyAdmin to create the `bus_tracker` database and its `bus_trips` table. Run `.venv/bin/python main.py` to open the menu.
+
+- **1** imports observations from `data/bus_trips.csv`.
+- **2** shows all stored trips.
+- **3** opens a submenu for filtering trips by any of the nine columns.
+- **4** prints the report for all stored trips.
+- **5** opens the four charts and returns to the menu when the chart windows close.
+- **0** exits the program.
 
 The script checks the entire CSV before inserting any trips. If a row is invalid, the import stops. It skips any row whose nine values match a stored trip, then reports how many trips it added. If you correct a row already in the database, the script inserts the corrected row as a new trip.
 
@@ -66,11 +73,11 @@ The late-arrival query compares times within the same calendar day. A trip whose
 
 ## Python analysis
 
-After importing the CSV, run `.venv/bin/python analysis.py`. The report uses pandas to calculate the average wait, the share of buses that arrived late, and the average wait and trip count for each weather category. As with the SQL queries, the delay calculation assumes both arrival times fall on the same calendar day.
+After importing the CSV, choose **4** in the menu. The report uses pandas to calculate the average wait, the share of buses that arrived late, and the average wait and trip count for each weather category. As with the SQL queries, the delay calculation assumes both arrival times fall on the same calendar day.
 
 The report also compares average time on the bus for morning, afternoon, and evening trips. Ride duration is `destination_arrival` minus `actual_arrival` in minutes, with both times on the same calendar day. The comparison uses the scheduled `time_of_day` of each trip.
 
-Run `.venv/bin/python charts.py` to open four charts showing average wait by weather, waiting time by trip, arrival punctuality, and average ride duration by time of day. The waiting-time scatter plot shows one point per trip and groups trips from the same date in a column. A dashed line shows the average across all trips. After adding observations, import the CSV again with `.venv/bin/python main.py` so the new trips appear in the charts.
+Choose **5** in the menu to open four charts showing average wait by weather, waiting time by trip, arrival punctuality, and average ride duration by time of day. The waiting-time scatter plot shows one point per trip and groups trips from the same date in a column. A dashed line shows the average across all trips. After adding observations, choose **1** to import the CSV again so the new trips appear in the charts.
 
 # How it works:
 
