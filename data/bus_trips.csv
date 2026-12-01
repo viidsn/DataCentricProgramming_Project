@@ -15,3 +15,5 @@ date,direction,stop_name,scheduled_arrival,actual_arrival,time_of_day,destinatio
 2026-11-27,Dublin to Athboy,Dalymount,11:27,11:30,morning,12:32,9,dry
 2026-11-30,Athboy to Dublin,Victorine Abbey,14:10,14:09,afternoon,14:58,3,rain
 2026-11-30,Dublin to Athboy,Dalymount,17:00,17:05,evening,18:23,19,dry
+2026-12-01,Athboy to Dublin,Victorine Abbey,11:08,11:17,morning,12:19,14,dry
+2026-12-01,Dublin to Athboy,Dalymount,16:30,16:43,afternoon,18:31,21,rain

@@ -268,5 +268,4 @@ def main() -> None:
         else:
             print("Choose an option from 0 to 5.")
 
-
 main()

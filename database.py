@@ -74,7 +74,7 @@ def wait_by_weather(trips: pd.DataFrame) -> pd.DataFrame:
 def waiting_times_over_time(trips: pd.DataFrame) -> pd.Series:
     """Return one waiting time per trip, sorted by date."""
     # Keep each trip as a separate value, even when several trips share a date.
-    waits = trips["wait_time"].copy()
+    waits = trips["wait_time"]
     waits.index = pd.to_datetime(trips["date"])
     return waits.sort_index(kind="stable")
 
@@ -91,15 +91,14 @@ def punctuality_counts(trips: pd.DataFrame) -> tuple[int, int]:
 def ride_time_by_period(trips: pd.DataFrame) -> pd.DataFrame:
     """Return average onboard minutes and trip count for each time of day."""
     periods = ["morning", "afternoon", "evening"]
-    rides = trips.copy()
 
-    boarding_time = pd.to_timedelta(rides["actual_arrival"])
-    destination_time = pd.to_timedelta(rides["destination_arrival"])
+    boarding_time = pd.to_timedelta(trips["actual_arrival"])
+    destination_time = pd.to_timedelta(trips["destination_arrival"])
     # Subtract the boarding time so the duration covers only time on the bus.
     duration = destination_time - boarding_time
-    rides["ride_minutes"] = duration.dt.total_seconds() / 60
+    ride_minutes = duration.dt.total_seconds() / 60
 
-    groups = rides.groupby("time_of_day")["ride_minutes"]
+    groups = ride_minutes.groupby(trips["time_of_day"])
     # Display the periods in day order and leave the mean blank for an absent group.
     averages = groups.mean().reindex(periods)
     counts = groups.count().reindex(periods, fill_value=0)
