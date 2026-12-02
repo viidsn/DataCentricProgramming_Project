@@ -2,7 +2,7 @@
 
 Data Centric Programming Assignment 2026 — [Assignment Brief](PROJECT_BRIEF.md)
 
-**Status:** Data collection is ongoing. The terminal menu supports CSV import, browsing and filtering trips, the pandas report, and four charts. SQL queries can also be run in phpMyAdmin.
+**Status:** Data collection is complete. The findings cover 20 trips recorded from 19 November to 2 December 2026.
 
 # Questions
 
@@ -13,7 +13,7 @@ Data Centric Programming Assignment 2026 — [Assignment Brief](PROJECT_BRIEF.md
 
 # Data Dictionary
 
-Each row describes one trip I take on route 111 (Athboy–Dublin). I record observations at my boarding stop and at my destination. The dataset will contain nine columns and at least 20 real observations.
+Each row describes one trip I took on route 111 (Athboy–Dublin). The dataset contains nine columns and 20 trips.
 
 | Column | Type | Units / allowed values | How it is recorded |
 |--------|------|------------------------|--------------------|
@@ -35,13 +35,13 @@ The same time-of-day boundaries apply to every observation.
 
 # Description of the project
 
-I will track how long I wait and how reliably the buses I take on route 111 (Athboy–Dublin) arrive on time. I always board at Victorine Abbey when travelling towards Dublin for university and at Dalymount on the return journey towards Athboy. I will manually record the scheduled and actual arrival times at these boarding stops, my waiting time, the weather during the wait, and the time the bus reaches the destination stop where I get off.
+I track how long I wait for route 111 (Athboy–Dublin), how often it arrives late, and how long I spend on the bus. I board at Victorine Abbey towards Dublin for university and at Dalymount on the way back towards Athboy. I record the scheduled and actual arrival times at my boarding stop, how long I wait, the weather during the wait, and when I reach my destination stop.
 
-I will collect at least 20 observations across my travel days during the remaining semester and aim to include both morning and evening trips. I will save them in `data/bus_trips.csv` and commit the CSV to GitHub every day I record data. Multiple trips on one day will be separate rows.
+I recorded each trip by hand on the day I took it, then entered it in `data/bus_trips.csv`. Each trip has its own row, including when I made two trips on the same day. The Git commit history records the earlier additions by collection day. The dataset covers morning, afternoon, and evening trips and meets the assignment minimum of 20 observations.
 
-I will take a few photos of my collection process for this README, avoiding identifiable information about other passengers.
+The collection diary below includes photos of the stop timetables and a screenshot of my manual notes.
 
-The application will use Python, MySQL, pandas, and matplotlib, with a simple command-line menu. I will run the local database service through my installed XAMPP environment. Users will be able to view trips, filter by date or direction, see average waiting time and the proportion of late buses, and compare average waiting times in rain and dry weather.
+The Python application stores the trips in a local MySQL database through XAMPP. The terminal menu lets users import the CSV, view trips, filter by any of the nine columns, read a pandas report, and open four Matplotlib charts.
 
 # Instructions for use
 
@@ -84,18 +84,26 @@ Choose **5** in the menu to open four charts showing average wait by weather, wa
 Current workflow:
 
 1. Record trips manually in the CSV.
-2. Load them into a MySQL database running locally through XAMPP, validating dates, times, categories, missing fields, and non-negative waiting times. Check that each boarding stop matches the recorded direction. Flag inconsistent or unusual values for review without silently removing real observations.
+2. Check the CSV before importing it into MySQL through XAMPP. The import checks dates, times, required fields, categories, and waiting times. It also checks that each boarding stop matches the recorded direction and skips exact duplicates.
 3. Use SQL filtering, grouping, ordering, averages, and counts to summarise trips.
 4. Use pandas to calculate arrival delays, average waiting time, and the count and percentage of late buses. Compare average waiting times in `rain` and `dry` weather and average ride durations across the three times of day.
 5. Show labelled matplotlib charts for waiting times over time, average wait by weather, punctuality, and average ride duration by time of day. Include sample counts for each summary.
 
 # Findings
 
-To be completed after analysing real observations. Results will describe the buses I actually catch, rather than every service on the route. I will discuss the small sample, unequal weather-group sizes, and how my arrival time at the stop, direction, or time of day could affect waiting-time comparisons. A weather association alone will not establish that rain causes longer waits.
+These results cover **20 trips across ten travel days**, from 19 November to 2 December 2026.
+
+1. **Average wait.** I waited **8.70 minutes** on average. Individual waits ranged from **3 to 21 minutes**. The longest wait was at Dalymount on 1 December.
+2. **Punctuality.** **16 of 20 buses (80%)** arrived later than the posted time. Three arrived early and one arrived on time.
+3. **Weather and waiting.** I waited **9.50 minutes in rain** (4 trips) and **8.50 minutes in dry weather** (16 trips). The difference was **1.00 minute**. The groups are small and uneven, so this sample cannot show whether rain itself causes longer waits.
+4. **Time on the bus.** Morning trips averaged **54.92 minutes** (12 trips), afternoon trips **63.67 minutes** (6 trips), and evening trips **74.00 minutes** (2 trips). The evening average was **19.08 minutes** higher than the morning average. Both evening trips were in the return direction, so the comparison mixes time of day and direction.
+
+These figures describe the buses I caught. My waiting time also depends on when I reach the stop, which is why the analysis treats waiting time and lateness as separate measures.
 
 ## Collection diary and photos
 
 - **2026-11-19:** First observation: the bus was scheduled to arrive at Victorine Abbey towards Dublin at 13:08 and actually arrived at 13:10. I waited 11 minutes in rain and reached my destination at 14:01. This is an afternoon trip. Added `destination_arrival`, `wait_time`, and `weather`; arrival delays will be calculated during analysis rather than stored in the CSV.
+- **2026-12-02:** I recorded the final two trips. The return bus reached Dalymount at its scheduled time of 11:27. I had arrived at 11:23, so I still waited four minutes.
 
 I photographed the posted timetables at both boarding stops. I use these signs to look up the scheduled times for route 111.
 
@@ -119,15 +127,16 @@ I photographed the posted timetables at both boarding stops. I use these signs t
 
 | File | Purpose | Source |
 |------|---------|--------|
-| `README.md` | Proposal and future project documentation | Based on the provided template |
+| `README.md` | Project documentation, results, and reflections | Based on the provided template |
 | `PROJECT_BRIEF.md` | Assignment requirements | Provided assignment brief |
 | `data/bus_trips.csv` | CSV headers and manually recorded bus observations | Own observations |
 | `data/schema.sql` | SQL script to create the database and trips table | Project database schema |
 | `data/queries.sql` | SQL summaries for all four research questions | Project analysis queries |
-| `main.py` | Imports trip observations from CSV | Project application code |
+| `main.py` | Runs the terminal menu, imports the CSV, and filters trips | Project application code |
 | `database.py` | Connects to XAMPP, loads trips and calculates shared summaries for the report and charts | Project database and analysis code |
 | `analysis.py` | Text summaries of waiting times, punctuality, waiting times by weather, and ride duration by time of day | Project analysis code |
 | `charts.py` | Matplotlib charts of waiting times, waiting times by weather, punctuality, and ride duration by time of day | Project chart code |
+| `requirements.txt` | Python packages needed to run the project | Project dependencies |
 | `data/route_111_timetable.txt` | Timetable reference for both boarding stops | Transcribed from the posted timetables |
 | `docs/images/` | Timetable photos, trip notes, and a Leap Card transaction screenshot | Own photos, notes, and screenshot |
 
@@ -138,8 +147,10 @@ I photographed the posted timetables at both boarding stops. I use these signs t
 
 # What I am most proud of in the assignment
 
-To be completed as the project progresses.
+The terminal menu brings the project together. I can filter down to a single travel day, look at the individual trips, then open the report and charts to see how those trips fit into the wider results. On the waiting-time chart, every trip has a point and the dashed line shows the overall average.
 
 # What I learned
 
-To be completed with reflections on data collection, analysis, and development.
+I learned how to take a trip from a note on my phone to a row in MySQL. The CSV stores values as text, so I had to check each row and convert dates, times, and waiting minutes before inserting it. I also learned how to check for duplicate rows so I can import the same file again as I add trips.
+
+Keeping the same order in my notes (when I reached the stop, when the bus arrived, and when I got off) made it easier to enter the data and work out my wait. In pandas, I learned to filter a DataFrame by a column and use `groupby()` to compare trips by weather or time of day. I can now use the menu to check the individual trips behind an average.
