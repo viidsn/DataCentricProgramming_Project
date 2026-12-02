@@ -1,8 +1,6 @@
 # Bus Punctuality Tracker
 
-Data Centric Programming Assignment 2026 — [Assignment Brief](PROJECT_BRIEF.md)
-
-**Status:** Data collection is complete. The findings cover 20 trips recorded from 19 November to 2 December 2026.
+Data Centric Programming Assignment 2026
 
 # Questions
 
@@ -128,7 +126,6 @@ I photographed the posted timetables at both boarding stops. I use these signs t
 | File | Purpose | Source |
 |------|---------|--------|
 | `README.md` | Project documentation, results, and reflections | Based on the provided template |
-| `PROJECT_BRIEF.md` | Assignment requirements | Provided assignment brief |
 | `data/bus_trips.csv` | CSV headers and manually recorded bus observations | Own observations |
 | `data/schema.sql` | SQL script to create the database and trips table | Project database schema |
 | `data/queries.sql` | SQL summaries for all four research questions | Project analysis queries |
@@ -142,7 +139,7 @@ I photographed the posted timetables at both boarding stops. I use these signs t
 
 # References
 
-- [Assignment brief](PROJECT_BRIEF.md) and the README template.
+- README template provided with the assignment.
 - Bus Éireann route 111 timetables posted at Victorine Abbey and Dalymount. See the [transcribed timetable](data/route_111_timetable.txt).
 
 # What I am most proud of in the assignment
